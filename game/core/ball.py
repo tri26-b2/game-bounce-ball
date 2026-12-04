@@ -102,7 +102,10 @@ class Ball(GameObject):
                 self.jump_boost_timer = 0
 
     def take_damage(self) -> None:
-        """Kurangi nyawa 1. Kalau masih hidup, muncul lagi di spawn_point."""
+        """Kurangi nyawa 1 kalau belum mati. Kalau masih hidup, muncul lagi di spawn_point."""
+        if self.is_dead:
+            return
+
         self.lives = self.lives - 1
         if not self.is_dead:
             self.respawn()
