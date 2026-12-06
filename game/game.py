@@ -10,7 +10,7 @@ import pygame
 from game.config import COLOR_BG, FPS, SCREEN_HEIGHT, SCREEN_WIDTH, TITLE
 from game.core.assets import load_image
 from game.core.ball import Ball
-from game.core.physics import move_and_collide
+from game.core.physics import circle_hits_rect, move_and_collide
 from game.level import Camera, Level, get_level_files
 from game.ui import (
     AudioManager,
@@ -152,7 +152,8 @@ class Game:
         ball.reached_exit = False
 
         for game_object in level.objects:
-            if game_object.active and game_object.rect.colliderect(ball.rect):
+            # Tabrakan dihitung dengan lingkaran bola, bukan kotaknya, supaya sesuai gambar.
+            if game_object.active and circle_hits_rect(ball, game_object.rect):
                 game_object.on_collide(ball)
                 if ball.is_dead:
                     break
