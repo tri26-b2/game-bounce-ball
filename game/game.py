@@ -1,6 +1,6 @@
 """Class Game untuk game loop dan perpindahan state sesuai PRD §9.8.
 
-Mengatur menu, permainan, pause, Game Over, Menang, dan penyimpanan skor.
+Mengatur menu, permainan, pause, Game Over, Menang, penyimpanan skor, serta suara dan musik.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from game.core.ball import Ball
 from game.core.physics import move_and_collide
 from game.level import Camera, Level, get_level_files
 from game.ui import (
+    AudioManager,
     GameOverScreen,
     HUD,
     MainMenu,
@@ -23,10 +24,10 @@ from game.ui import (
 
 
 class Game:
-    """Mengatur game loop, state, level, UI, dan penyimpanan skor."""
+    """Mengatur game loop, state, level, UI, penyimpanan skor, serta suara dan musik."""
 
     def __init__(self) -> None:
-        """Inisialisasi pygame, layar, UI, penyimpanan, dan state awal."""
+        """Inisialisasi pygame, layar, UI, suara, penyimpanan, dan state awal."""
         pygame.init()
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         pygame.display.set_caption(TITLE)
@@ -39,6 +40,8 @@ class Game:
         self.game_over_screen = GameOverScreen()
         self.win_screen = WinScreen()
         self.save = SaveManager()
+        # AudioManager aman walaupun file suara tidak ada atau mixer gagal: semua method diam saja.
+        self.audio = AudioManager()
 
         self.background = load_image("background", (SCREEN_WIDTH, SCREEN_HEIGHT))
 
@@ -51,11 +54,13 @@ class Game:
         self.state = "menu"
 
     def new_game(self) -> None:
-        """Mulai permainan baru dari level pertama."""
+        """Mulai permainan baru dari level pertama, lalu putar musik latar."""
         self.load_level(0)
         start_x, start_y = self.level.ball_start
         self.ball = Ball(start_x, start_y)
         self.new_record = False
+        # Tabel suara PRD §9.8: permainan baru (dari "Mulai" atau "Ulangi") -> musik diputar.
+        self.audio.play_music()
 
     def load_level(self, index: int) -> None:
         """Muat level berdasarkan indeks dan buat kameranya."""
@@ -65,12 +70,18 @@ class Game:
 
     def next_level(self) -> None:
         """Muat level berikutnya, atau simpan skor sebelum state Menang."""
+        # Setiap level selesai -> suara pintu keluar (PRD §9.8 langkah 11).
+        self.audio.play_sound("exit")
+
         if self.level_index + 1 < len(self.level_files):
             self.load_level(self.level_index + 1)
             self.ball.reset_for_level(self.level.ball_start)
             return
 
         self.new_record = self.save.update_high_score(self.ball.score)
+        # Masuk "win": hentikan musik, lalu putar suara menang.
+        self.audio.stop_music()
+        self.audio.play_sound("win")
         self.state = "win"
 
     def run(self) -> None:
@@ -111,6 +122,8 @@ class Game:
                 if result == "resume":
                     self.state = "playing"
                 elif result == "menu":
+                    # Dari pause kembali ke menu: musik dihentikan. Pause sendiri tidak menghentikan musik.
+                    self.audio.stop_music()
                     self.state = "menu"
 
             elif self.state == "game_over":
@@ -147,13 +160,18 @@ class Game:
         if ball.rect.top > level.height:
             ball.take_damage()
 
-        # Ambil dan kosongkan event sekali per frame; audio dikelola di branch lain.
-        ball.pop_events()
+        # 9. Putar suara untuk setiap kejadian bola (jump, hurt, ring, checkpoint, powerup).
+        #    pop_events() dipanggil sekali per frame supaya setiap suara hanya diputar sekali.
+        for event_name in ball.pop_events():
+            self.audio.play_sound(event_name)
 
         self.camera.update(ball.rect)
 
         if ball.is_dead:
             self.save.update_high_score(ball.score)
+            # Masuk "game_over": hentikan musik, lalu putar suara kalah.
+            self.audio.stop_music()
+            self.audio.play_sound("game_over")
             self.state = "game_over"
         elif level.is_complete(ball):
             self.next_level()
