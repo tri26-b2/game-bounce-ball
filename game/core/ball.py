@@ -49,6 +49,9 @@ class Ball(GameObject):
         self.reached_exit = False
         self.jump_boost_timer = 0.0
         self.events = []  # daftar kejadian untuk suara, dibaca lewat pop_events()
+        # True kalau tombol lompat sudah ditekan di frame sebelumnya. Dipakai supaya
+        # satu kali tekan = satu kali lompat (tombol harus dilepas dulu untuk lompat lagi).
+        self.jump_held = False
 
     @property
     def is_dead(self) -> bool:
@@ -61,7 +64,12 @@ class Ball(GameObject):
         self.rect.y = round(self.y)
 
     def handle_input(self, keys) -> None:
-        """Baca tombol yang sedang ditekan: kiri/kanan mengatur vx, lompat memanggil jump()."""
+        """Baca tombol yang sedang ditekan: kiri/kanan mengatur vx, lompat memanggil jump().
+
+        jump() hanya dipanggil saat tombol lompat BARU ditekan. Kalau tombol ditahan,
+        bola tidak melompat terus-menerus. Ini mencegah suara "jump" berbunyi setiap
+        frame saat kepala bola menempel di atap (misalnya di celah setinggi 1 tile).
+        """
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
             self.vx = -MOVE_SPEED
         elif keys[pygame.K_RIGHT] or keys[pygame.K_d]:
@@ -69,8 +77,10 @@ class Ball(GameObject):
         else:
             self.vx = 0
 
-        if keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]:
+        lompat_ditekan = keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]
+        if lompat_ditekan and not self.jump_held:
             self.jump()
+        self.jump_held = lompat_ditekan
 
     def jump(self) -> None:
         """Lompat, hanya kalau bola sedang di lantai.
