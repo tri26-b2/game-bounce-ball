@@ -7,3 +7,8 @@ save.json
 .DS_Store
 .idea/
 .vscode/
+
+# Hasil build PyInstaller (dibuat otomatis, jangan di-commit)
+build/
+dist/
+*.spec
