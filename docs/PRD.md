@@ -33,7 +33,7 @@ Dibuat dengan **Python + Pygame** oleh 25 mahasiswa yang dibagi menjadi 7 kelomp
 Hal-hal berikut **tidak boleh** dikerjakan, walaupun terlihat keren atau disarankan AI:
 
 - Multiplayer atau fitur online/jaringan.
-- Library selain `pygame` dan `pytest` (tidak ada numpy, pymunk, arcade, dan lain-lain).
+- Library selain `pygame` dan `pytest` (tidak ada numpy, pymunk, arcade, dan lain-lain). Pengecualian: `PyInstaller` boleh dipakai **hanya** di workflow rilis (§12), untuk membungkus game menjadi `.exe`; tidak boleh di-import di kode game.
 - Grafis 3D, shader, atau engine lain.
 - Login, akun, database, atau server.
 - Menulis ulang (*rewrite*) kode kelompok lain.
@@ -50,6 +50,7 @@ Hal-hal berikut **tidak boleh** dikerjakan, walaupun terlihat keren atau disaran
 | Kolaborasi | GitHub (Issues, Pull Request, branch) |
 | Format peta level | File teks `.txt` |
 | Simpan data | File `save.json` |
+| Build rilis | `PyInstaller`, dijalankan otomatis oleh GitHub Actions (`.github/workflows/rilis-exe.yml`) |
 
 `requirements.txt`:
 
@@ -548,7 +549,7 @@ Aset harus buatan sendiri atau berlisensi bebas (misalnya CC0). Catat sumbernya 
 | 4b | Level & Kamera | `Level`, `Camera`, peta | `level_01` sampai `level_05` bisa dimuat dan dimainkan; kamera mengikuti bola |
 | 5 | UI, Audio & Save | Menu, HUD, layar, suara, save | Alur lengkap: menu → main → pause → game over/menang → menu; high score tersimpan |
 | 6 | QA & Testing | Uji game gabungan, laporkan bug | Semua bug prioritas tinggi sudah ditutup |
-| 7 | Rilis | Koordinator merge ke `main`; Dokumen buat laporan & slide | Tag `v1.0` di `main` |
+| 7 | Rilis | Koordinator merge ke `main` dan menerbitkan Release `v1.0` di GitHub; Dokumen buat laporan & slide | Release `v1.0` di `main` berisi `BounceBall-windows.zip` (dibuat otomatis oleh workflow `rilis-exe.yml`) |
 
 4a dan 4b berjalan **bersamaan**. Kelompok yang belum gilirannya mengerjakan tugas "sambil menunggu" di file instruksinya masing-masing (`docs/tim/`).
 
@@ -613,3 +614,4 @@ pytest              # menjalankan semua test
 | 1.2 | 2026-11-28 | §9.3: `reset_for_level()` juga mengembalikan `jump_boost_timer = 0`, supaya efek lompat tinggi tidak terbawa ke level berikutnya (temuan Tim Aset & Dokumen saat membuat UML) |
 | 1.3 | 2026-11-29 | §5, §10: baris paling bawah peta boleh punya lubang, supaya aturan "jatuh ke bawah peta" bisa terjadi. §5, §9.7, §9.8: Esc saat pause = Lanjut (`"resume"`). §9.8: tabel suara dan musik yang diputar `Game` (`game_over`, `win`, `play_music()`, `stop_music()`). §7: nama folder root `game-bounce-ball/`. §14: label `tim:koordinator` dan `tim:qa` |
 | 1.4 | 2026-12-01 | §7: jumlah anggota disesuaikan dengan sheet pembagian tugas: Koordinator 1 orang, QA & Testing 5 orang (total tetap 25). Instruksi Koordinator dan QA di `docs/tim/` ikut disesuaikan |
+| 1.5 | 2026-12-08 | §3, §4, §12: rilis berupa `BounceBall.exe` untuk Windows, dibuat otomatis oleh GitHub Actions dengan `PyInstaller` saat Release diterbitkan. `PyInstaller` hanya untuk build, bukan library game |
