@@ -49,7 +49,7 @@ Supaya tidak kewalahan, libatkan **ketua tiap kelompok**: mereka memantau progre
 - [ ] Pastikan semua Issue `prioritas:tinggi` sudah ditutup dan QA menyetujui.
 - [ ] Buat Pull Request `dev` → `main`, lalu merge.
 - [ ] Di GitHub: **Releases → Draft a new release** → tag baru `v1.0` (target `main`) → judul `Bounce Ball v1.0` → isi catatan rilis → **Publish release**.
-- [ ] Tunggu workflow **Build exe Windows** selesai di tab **Actions** (±5 menit). File `BounceBall-windows.zip` otomatis muncul di halaman Release.
+- [ ] Tunggu workflow **Build exe Windows** selesai di tab **Actions** (±5 menit). File `BounceBall.exe` dan `BounceBall-windows.zip` otomatis muncul di halaman Release.
 - [ ] Unduh zip itu, jalankan `BounceBall.exe` di Windows, dan pastikan game bisa dimainkan dari menu sampai menang.
 - [ ] Mau mencoba build tanpa membuat Release? Tab **Actions → Build exe Windows → Run workflow**; hasilnya ada di bagian **Artifacts**.
 
